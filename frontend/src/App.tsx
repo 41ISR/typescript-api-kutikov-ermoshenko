@@ -79,8 +79,23 @@ export default function App() {
     }
 
     const handleDelete = async (id: number) => {
-        await apiClient.deleteUser(id)
-        fetchUsers()
+
+    try {
+            const response = await apiClient.deleteUser(id)
+
+            if (response.success) {
+                fetchUsers()
+                
+            } else {
+                setError(response.error || "Failed to delete user")
+            }
+        } catch (error) {
+            if (error instanceof ApiError) {
+                setError(`Error ${error.status}: ${error.message}`)
+            } else {
+                setError("Unexpected error")
+            }
+        }
     }
 
     return (
